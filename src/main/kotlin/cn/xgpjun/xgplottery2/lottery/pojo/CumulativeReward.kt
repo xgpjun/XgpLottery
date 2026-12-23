@@ -61,7 +61,8 @@ object CumulativeRewardManager{
             val maximum = yaml.getInt("maximum")?:0
 
 
-            val awards = LotteryManager.getAwards(yaml)
+            val awards = LotteryManager.readAwards(yaml, "cumulativeReward/${file.name}")
+                ?: run { cumulativeRewardMap.remove(name); return@forEach }
             cumulativeRewardMap[name] = CumulativeReward(name,lotteryName,baseTimes,maximum,awards)
         }
     }

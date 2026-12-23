@@ -1,6 +1,10 @@
 
 # XgpLottery2
 
+> **2.1.1 更新提示** 新增 MythicMobs 4.x 和 5.x 物品兼容处理，已核对 4.11.0 和 5.3.5 的 API。
+> 钥匙使用 `key.mm`，抽奖和累计奖励使用 `awards.*.item.mm`，值为 MythicMobs 物品 ID。
+> 若无法获取指定的 MM 物品，插件会记录文件名和配置路径，并跳过整份受影响的配置。修正后请重载 XgpLottery。
+>
 > **2.1.0 更新提示：**初步兼容 Minecraft 1.20.5+，要求依赖 [NBTAPI](https://github.com/tr7zw/Item-NBT-API)。
 > 旧版本更新暂未测试，也许会导致包括数据丢失等未知的错误。
 > 暂时能用就不要更新。
@@ -24,7 +28,7 @@ NBTAPI 会在读取时升级旧版本数据；没有 `DataVersion` 的旧 `Count
 使用 JDK 17 构建：`./gradlew build`（Windows：`gradlew.bat build`）。
 Kotlin 的 `jvmTarget` 和 Java 编译目标均为 1.8，并限制使用 Java 8 的 JDK API。
 JDK 17 用于读取较新的编译期服务端 API，不会提高插件的 Java 运行时要求。
-部署 `build/libs/XgpLottery-2.1.0.jar`，不要使用 `-plain.jar`。
+部署 `build/libs/XgpLottery-2.1.1.jar`，不要使用 `-plain.jar`。
 部署后应确认钥匙右键兑换、GUI 点击、奖品保存及重载均正常。
 
 ![crate1.gif](https://s2.loli.net/2024/01/07/sOIm3Yzj65ntUWA.gif)

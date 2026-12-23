@@ -12,6 +12,7 @@
     - Multiverse-Core
     - ProtocolLib
     - NeigeItems
+    - MythicMobs
   commands:
     xgplottery2:
       aliases:

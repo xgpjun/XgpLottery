@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "cn.xgpjun"
-version = "2.1.0"
+version = "2.1.1"
 val nbtApiVersion = "2.16.0"
 
 repositories {
@@ -66,7 +66,6 @@ dependencies {
     compileOnly(fileTree("lib"))
     compileOnly("pers.neige.neigeitems:NeigeItems:1.16.15")
     compileOnly("com.github.LoneDev6:api-itemsadder:3.5.0b")
-    compileOnly("io.lumine:Mythic-Dist:5.3.5")
 //    compileOnly("io.lumine:MythicLib-dist:1.5.2-SNAPSHOT")
 
 }

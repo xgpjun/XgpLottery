@@ -2,13 +2,13 @@ package cn.xgpjun.xgplottery2.manager
 
 import cn.xgpjun.xgplottery2.XgpLottery
 import cn.xgpjun.xgplottery2.color
+import cn.xgpjun.xgplottery2.hook.MythicMobsHook
 import cn.xgpjun.xgplottery2.log
 import cn.xgpjun.xgplottery2.lottery.enums.SellType
 import cn.xgpjun.xgplottery2.lottery.pojo.Award
 import cn.xgpjun.xgplottery2.lottery.pojo.Lottery
 import cn.xgpjun.xgplottery2.utils.MyItemBuilder
 import dev.lone.itemsadder.api.CustomStack
-import io.lumine.mythic.api.MythicProvider
 import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.configuration.ConfigurationSection
@@ -24,6 +24,7 @@ object LotteryManager {
     var ni = false
     var mm = false
     fun loadFileData(){
+        mm = MythicMobsHook.bind(Bukkit.getPluginManager().getPlugin("MythicMobs"), XgpLottery.instance.logger)
 
         val folder = File(XgpLottery.instance.dataFolder,"lottery")
         if (!folder.exists()) {
@@ -31,7 +32,6 @@ object LotteryManager {
         }
         ia = Bukkit.getPluginManager().getPlugin("ItemsAdder") != null
         ni = Bukkit.getPluginManager().getPlugin("NeigeItems") != null
-        mm = Bukkit.getPluginManager().getPlugin("MythicMobs") != null
 
         val yamlFiles: Array<out File>? = folder.listFiles { _:File, name:String ->
             name.lowercase(Locale.getDefault()).endsWith(".yml")
@@ -62,8 +62,9 @@ object LotteryManager {
                     keySection.getString("internal")?.toItemStack()
                 }else if(ni&&it.getString("ni")!=null){
                     ItemManager.getItemStack(it.getString("ni")!!)
-                }else if(mm&&it.get("mm")!=null){
-                    MythicProvider.get().itemManager.getItem(it.getString("mm")).get().cachedBaseItem
+                }else if(it.get("mm")!=null){
+                    MythicMobsHook.item(it.getString("mm"), "lottery/${file.name} key.mm")
+                        ?: run { lotteryMap.remove(name); return@forEach }
                 }else if(ia&&it.get("ia")!=null){
                     CustomStack.getInstance(it.getString("ia"))?.itemStack
                 }else{
@@ -76,7 +77,8 @@ object LotteryManager {
                         MyItemBuilder(keyMaterial).setDisplayName(keyDisplayName).setLore(keyLore).getItem()
                     }                }
             }?:run { MyItemBuilder.missingItem }
-            val awards = getAwards(yaml)
+            val awards = readAwards(yaml, "lottery/${file.name}")
+                ?: run { lotteryMap.remove(name); return@forEach }
 
             val lottery = Lottery(name,animation,multipleAnimation,value,sellType,virtualKeyName,showProbability,lotteryCustomTag,key,awards,calculator,file)
             lotteryMap[name] = lottery
@@ -85,7 +87,11 @@ object LotteryManager {
 
     fun getLottery(lotteryName:String) = lotteryMap[lotteryName]
 
-    fun getAwards(yaml: YamlConfiguration):MutableMap<String,Award>{
+    fun getAwards(yaml: YamlConfiguration): MutableMap<String, Award> =
+        readAwards(yaml, "awards") ?: mutableMapOf()
+
+    // Reject the whole file on an invalid MM item to preserve draw probabilities.
+    internal fun readAwards(yaml: YamlConfiguration, source: String): MutableMap<String, Award>? {
         return yaml.getConfigurationSection("awards")?.getKeys(false)?. run {
             val awardMap = HashMap<String, Award>()
             for (s in this){
@@ -95,8 +101,9 @@ object LotteryManager {
                         this.getString("internal")?.toItemStack()
                     }else if(ni &&this.getString("ni")!=null){
                         ItemManager.getItemStack(this.getString("ni")!!)
-                    }else if(mm &&this.get("mm")!=null){
-                        MythicProvider.get().itemManager.getItem(this.getString("mm")).get().cachedBaseItem
+                    }else if(this.get("mm")!=null){
+                        MythicMobsHook.item(getString("mm"), "$source awards.$s.item.mm")
+                            ?: return null
                     }else if(ia &&this.get("ia")!=null){
                         CustomStack.getInstance(this.getString("ia"))?.itemStack
                     }else{
